@@ -15,3 +15,14 @@ id.json
 week13-trader.json
 *.bak
 node_modules/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Private credentials
+**/id.json
+**/*keypair*.json

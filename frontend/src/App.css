@@ -1,0 +1,304 @@
+.app {
+  min-height: 100vh;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      #21183d 0%,
+      transparent 45%
+    ),
+    #090d17;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 6%;
+  border-bottom: 1px solid #ffffff12;
+  gap: 20px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.brand svg {
+  color: #a78bfa;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.network {
+  color: #34d399;
+  background: #34d39912;
+  padding: 9px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 45px 24px;
+}
+
+.hero {
+  padding: 30px 0 45px;
+}
+
+.eyebrow {
+  color: #a78bfa;
+  letter-spacing: 3px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: -2px;
+  margin: 16px 0;
+}
+
+p {
+  color: #94a3b8;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.section-title button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #1b2233;
+  color: white;
+  border: 1px solid #30394d;
+  border-radius: 10px;
+  padding: 10px 16px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.stat, .panel {
+  background: #121827;
+  border: 1px solid #ffffff12;
+  border-radius: 18px;
+  padding: 25px;
+}
+
+.stat span {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.stat h2 {
+  font-size: 28px;
+  margin-bottom: 0;
+}
+
+.panel {
+  margin-top: 24px;
+}
+
+.panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+}
+
+.panel svg {
+  color: #a78bfa;
+}
+
+.wallet-adapter-button-trigger {
+  background: #7353df !important;
+  border-radius: 12px !important;
+}
+
+.error {
+  padding: 15px;
+  color: #fca5a5;
+  background: #7f1d1d44;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+footer {
+  padding: 30px;
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 850px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .header-right {
+    flex-wrap: wrap;
+  }
+}
+
+.vault-stats {
+  margin-top: 20px;
+}
+
+.action-tabs {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.action-tabs button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #30394d;
+  border-radius: 12px;
+  background: #1b2233;
+  color: #94a3b8;
+}
+
+.action-tabs button.selected {
+  background: #7353df;
+  color: white;
+  border-color: #a78bfa;
+}
+
+.action-tabs button.selected svg {
+  color: white;
+}
+
+.amount-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 22px;
+  margin: 20px 0;
+  background: #090d17;
+  border: 1px solid #30394d;
+  border-radius: 15px;
+}
+
+.amount-box label,
+.amount-box span {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.amount-box input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 36px;
+  font-weight: 600;
+}
+
+.submit-action {
+  width: 100%;
+  padding: 17px;
+  background: #7353df;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.submit-action:hover {
+  background: #8567ef;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+.admin-panel {
+  border: 1px solid rgba(139, 92, 246, 0.4);
+}
+
+.admin-authorized {
+  color: #4ade80;
+  font-weight: 600;
+}
+
+.admin-operation {
+  margin-top: 24px;
+  padding: 22px;
+  background: rgba(10, 15, 25, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 16px;
+}
+
+.admin-operation h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.admin-panel .stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 600px) {
+  .admin-panel .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-operation {
+    padding: 14px;
+  }
+}
+
+.admin-operation .amount-box {
+  margin: 14px 0;
+}
+
+.admin-operation .submit-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.danger-action {
+  background: #b91c1c !important;
+}

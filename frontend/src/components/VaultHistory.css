@@ -1,0 +1,5 @@
+.vault-history {font-size:14px}
+.vh-row{display:grid;grid-template-columns:1.3fr 1.4fr 1fr auto;align-items:center;gap:14px;padding:16px 0;border-top:1px solid #30414f;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vh-row small{display:block;margin-top:5px;color:#a4b7c6}
+.vh-ok{color:#7ae2b9}.vh-fail{color:#ffacb6}.vh-all{display:inline-block;margin-top:14px}
+@media(max-width:760px){.vh-row{grid-template-columns:1fr 1fr;gap:10px;font-size:13px}}

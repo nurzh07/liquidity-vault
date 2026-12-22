@@ -1,3 +1,4 @@
+import { readableError } from "../lib/uiText";
 import { useEffect, useState } from "react";
 
 import {
@@ -49,7 +50,7 @@ export default function ClmmActions() {
     try {
       setData(await getVaultData(connection, publicKey));
     } catch (err) {
-      setError(String(err));
+      setError(readableError(err));
     }
   }
 
@@ -69,7 +70,7 @@ export default function ClmmActions() {
     setSignature("");
 
     try {
-      setStatus("Preparing CLMM transaction...");
+      setStatus("Готовим операцию CLMM…");
 
       const result = await buildClmmTransaction(
         connection,
@@ -83,9 +84,9 @@ export default function ClmmActions() {
       );
 
       if (!window.confirm(
-        result.description + "\nNetwork: Devnet"
+        result.description + "\nСеть: Devnet"
       )) {
-        setStatus("Operation cancelled");
+        setStatus("Операция отменена");
         return;
       }
 
@@ -99,7 +100,7 @@ export default function ClmmActions() {
         result.tx.partialSign(...result.signers);
       }
 
-      setStatus("Simulating transaction...");
+      setStatus("Проверяем транзакцию (симуляция)…");
 
       const simulation =
         await connection.simulateTransaction(result.tx);
@@ -112,7 +113,7 @@ export default function ClmmActions() {
         );
       }
 
-      setStatus("Confirm in Phantom...");
+      setStatus("Подтвердите в кошельке…");
 
       const sig = await sendTransaction(
         result.tx,
@@ -125,7 +126,7 @@ export default function ClmmActions() {
       );
 
       setSignature(sig);
-      setStatus("Waiting for confirmation...");
+      setStatus("Ожидаем подтверждение сети…");
 
       const confirmation =
         await connection.confirmTransaction(
@@ -141,10 +142,10 @@ export default function ClmmActions() {
 
       setStatus(
         mode === "open"
-          ? "Position opened successfully!"
+          ? "Позиция открыта!"
           : mode === "collect"
-          ? "Fees collected successfully!"
-          : "Position closed successfully!"
+          ? "Сбор комиссий подтверждён!"
+          : "Позиция закрыта!"
       );
 
       await refresh();
@@ -155,8 +156,8 @@ export default function ClmmActions() {
 
     } catch (err) {
       console.error("CLMM error:", err);
-      setError(err instanceof Error ? err.message : String(err));
-      setStatus("Transaction not confirmed");
+      setError(readableError(err));
+      setStatus("Подтверждение транзакции не получено");
     } finally {
       setBusy(false);
     }
@@ -165,46 +166,46 @@ export default function ClmmActions() {
   if (!publicKey?.equals(ADMIN)) return null;
 
   return (
-    <div className="admin-operation">
+    <div className="admin-operation clmm-operation">
       <div className="section-title">
-        <h2>CLMM Position Management</h2>
+        <h2>Позиция ликвидности (CLMM)</h2>
 
         <button onClick={refresh} disabled={busy}>
           <RefreshCw size={16} />
-          Refresh
+          Обновить
         </button>
       </div>
 
-      <p>Status: {!data ? "Loading..." :
-        data.active ? "Active" : "Inactive"}</p>
+      <p className="position-summary">Статус: {!data ? "Загрузка…" :
+        data.active ? "Открыта" : "Закрыта"}</p>
 
-      <p>Liquidity: {data?.liquidity ?? "—"}</p>
+      <p>Ликвидность: {data?.liquidity ?? "—"}</p>
 
       <p>
-        Tick range: {data?.tickLower ?? "—"}
+        Диапазон тиков: {data?.tickLower ?? "—"}
         {" / "}
         {data?.tickUpper ?? "—"}
       </p>
 
-      <p>Vault A: {data?.vaultA ?? "—"}</p>
-      <p>Vault B: {data?.vaultB ?? "—"}</p>
+      <p>В хранилище A: {data?.vaultA ?? "—"}</p>
+      <p>В хранилище B: {data?.vaultB ?? "—"}</p>
 
       {!data?.active && (
         <>
           <div className="amount-box">
-            <label>Maximum Token A</label>
+            <label>Максимум токенов A</label>
             <input value={maxA} disabled={busy}
               onChange={e => setMaxA(e.target.value)} />
           </div>
 
           <div className="amount-box">
-            <label>Maximum Token B</label>
+            <label>Максимум токенов B</label>
             <input value={maxB} disabled={busy}
               onChange={e => setMaxB(e.target.value)} />
           </div>
 
           <div className="amount-box">
-            <label>Price range ± %</label>
+            <label>Диапазон цены ± %</label>
             <input value={range} disabled={busy}
               onChange={e => setRange(e.target.value)} />
           </div>
@@ -215,7 +216,7 @@ export default function ClmmActions() {
             onClick={() => execute("open")}
           >
             <PlusCircle size={18} />
-            Open Position
+            Открыть позицию
           </button>
         </>
       )}
@@ -228,17 +229,18 @@ export default function ClmmActions() {
             onClick={() => execute("collect")}
           >
             <Coins size={18} />
-            Collect Fees
+            Собрать комиссии
           </button>
 
+          <p className="field-help">Перед закрытием рассчитайте минимальные суммы по симуляции. Здесь вводятся базовые единицы токенов, а не целые токены.</p>
           <div className="amount-box">
-            <label>Minimum Token 0 (base units)</label>
+            <label>Минимум токена 0 (базовые единицы)</label>
             <input value={min0} disabled={busy}
               onChange={e => setMin0(e.target.value)} />
           </div>
 
           <div className="amount-box">
-            <label>Minimum Token 1 (base units)</label>
+            <label>Минимум токена 1 (базовые единицы)</label>
             <input value={min1} disabled={busy}
               onChange={e => setMin1(e.target.value)} />
           </div>
@@ -252,18 +254,18 @@ export default function ClmmActions() {
             onClick={() => execute("close")}
           >
             <XCircle size={18} />
-            Close Position
+            Закрыть позицию
           </button>
         </>
       )}
 
-      {status && <p>{status}</p>}
+      {status && <p className="transaction-status" role="status">{status}</p>}
       {error && <div className="error">{error}</div>}
 
       {signature && (
         <a href={explorerTx(signature)}
           target="_blank" rel="noreferrer">
-          View Transaction on Solana Explorer ↗
+          Открыть транзакцию в Explorer ↗
         </a>
       )}
     </div>

@@ -1,3 +1,5 @@
+import VaultHistory from "./components/VaultHistory";
+import { readableError } from "./lib/uiText";
 import AdminPanel from "./components/AdminPanel";
 import VaultActions from "./components/VaultActions";
 import { useEffect, useState } from "react";
@@ -33,7 +35,7 @@ export default function App() {
   const [sol, setSol] = useState("—");
   const [tokenB, setTokenB] = useState("—");
   const [programStatus, setProgramStatus] =
-    useState("Checking...");
+    useState("Проверка…");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -66,8 +68,8 @@ export default function App() {
 
       setProgramStatus(
         program?.executable && vault
-          ? "Online"
-          : "Unavailable"
+          ? "В сети"
+          : "Недоступен"
       );
 
       setTokenB(
@@ -83,11 +85,7 @@ export default function App() {
         setSol("—");
       }
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : String(err)
-      );
+      setError(readableError(err));
     } finally {
       setLoading(false);
     }
@@ -107,35 +105,44 @@ export default function App() {
 
         <div className="header-right">
           <span className="network">
-            ● Devnet
+            ● Devnet · тестовая сеть
           </span>
-          <WalletMultiButton />
+          <WalletMultiButton>{connected ? undefined : "Подключить кошелёк"}</WalletMultiButton>
         </div>
       </header>
 
       <main>
         <section className="hero">
+          <div className="hero-copy">
           <span className="eyebrow">
             SOLANA × RAYDIUM
           </span>
 
-          <h1>Liquidity Dashboard</h1>
+          <h1>Управление ликвидностью</h1>
 
           <p>
-            Manage your assets and concentrated
-            liquidity on Solana Devnet.
+            Пополняйте хранилище, получайте доли и управляйте ликвидностью через Raydium.
           </p>
+          <div className="workspace-nav">
+            <a href="#user-actions">Мои активы и операции ↓</a>
+            {isAdmin && <a href="#admin-actions">Панель администратора ↓</a>}
+          </div>
+          </div>
+          <div className="hero-network">
+            <strong>Solana Devnet</strong>
+            <span>Тестовые токены, не реальные деньги</span>
+          </div>
         </section>
 
         <div className="section-title">
-          <h2>Overview</h2>
+          <h2>Обзор</h2>
 
           <button
             onClick={refresh}
             disabled={loading}
           >
             <RefreshCw size={16} />
-            {loading ? "Loading..." : "Refresh"}
+            {loading ? "Загрузка…" : "Обновить"}
           </button>
         </div>
 
@@ -145,45 +152,49 @@ export default function App() {
 
         <div className="stats">
           <div className="stat">
-            <span>Program Status</span>
+            <span>Смарт-контракт</span>
             <h2>{programStatus}</h2>
           </div>
 
           <div className="stat">
-            <span>Vault Token B</span>
+            <span>Токен B в хранилище</span>
             <h2>{tokenB}</h2>
           </div>
 
           <div className="stat">
-            <span>Your SOL Balance</span>
+            <span>Ваш баланс SOL</span>
             <h2>{sol}</h2>
           </div>
 
           <div className="stat">
-            <span>Network</span>
-            <h2>Devnet</h2>
+            <span>Ваша роль</span>
+            <h2>{connected ? (isAdmin ? "Администратор" : "Пользователь") : "Гость"}</h2>
           </div>
         </div>
 
-        <section className="panel">
+        <section className="panel wallet-summary">
           <h2>
             <Wallet size={22} />
-            Your Wallet
+            Ваш кошелёк
           </h2>
 
           <p>
             {connected
               ? publicKey?.toBase58()
-              : "Connect Phantom or Solflare"}
+              : "Подключите Phantom или Solflare"}
           </p>
 
-          <WalletMultiButton />
         </section>
 
-        {isAdmin && <AdminPanel />}
+        <div id="user-actions" className="user-grid">
+          <VaultActions />
+        </div>
 
-        <section className="panel">
-          <h2>Smart Contract</h2>
+        {isAdmin && <div id="admin-actions"><AdminPanel /></div>}
+
+        <VaultHistory />
+        <section className="panel contract-panel">
+          <h2>Смарт-контракт</h2>
           <p className="address">
             {PROGRAM_ID.toBase58()}
           </p>
@@ -197,14 +208,13 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
           >
-            View on Solana Explorer ↗
+            Посмотреть программу в Explorer ↗
           </a>
         </section>
-        <VaultActions />
       </main>
 
       <footer>
-        Liquidity Vault · Solana Devnet · Week 14
+        Liquidity Vault · Solana Devnet · Учебный проект
       </footer>
     </div>
   );

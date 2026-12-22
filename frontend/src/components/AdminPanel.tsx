@@ -1,3 +1,4 @@
+import { readableError } from "../lib/uiText";
 import ClmmActions from "./ClmmActions";
 import { useEffect, useState } from "react";
 
@@ -49,7 +50,7 @@ export default function AdminPanel() {
     try {
       setData(await getVaultData(connection, publicKey));
     } catch (err) {
-      setError(String(err));
+      setError(readableError(err));
     }
   }
 
@@ -67,7 +68,7 @@ export default function AdminPanel() {
     setSignature("");
 
     try {
-      setStatus("Getting Raydium quote...");
+      setStatus("Получаем расчёт обмена Raydium…");
 
       const result = await buildSwapTransaction(
         connection,
@@ -77,14 +78,14 @@ export default function AdminPanel() {
       );
 
       const approved = window.confirm(
-        `Swap ${amount} Token ${aToB ? "A" : "B"}\n` +
-        `Expected output: ${result.expected}\n` +
-        `Minimum output: ${result.minimum}\n` +
-        `Network: Devnet`
+        `Обмен: ${amount} токенов ${aToB ? "A" : "B"}\n` +
+        `Ожидается получить: ${result.expected}\n` +
+        `Минимум к получению: ${result.minimum}\n` +
+        `Сеть: Devnet`
       );
 
       if (!approved) {
-        setStatus("Swap cancelled");
+        setStatus("Обмен отменён");
         return;
       }
 
@@ -94,7 +95,7 @@ export default function AdminPanel() {
       result.tx.feePayer = publicKey;
       result.tx.recentBlockhash = blockhash.blockhash;
 
-      setStatus("Simulating transaction...");
+      setStatus("Проверяем транзакцию (симуляция)…");
 
       const simulation = await connection.simulateTransaction(
         result.tx
@@ -107,7 +108,7 @@ export default function AdminPanel() {
         );
       }
 
-      setStatus("Confirm swap in Phantom...");
+      setStatus("Подтвердите обмен в кошельке…");
 
       const sig = await sendTransaction(
         result.tx,
@@ -120,7 +121,7 @@ export default function AdminPanel() {
       );
 
       setSignature(sig);
-      setStatus("Waiting for confirmation...");
+      setStatus("Ожидаем подтверждение сети…");
 
       const confirmation =
         await connection.confirmTransaction(
@@ -134,18 +135,16 @@ export default function AdminPanel() {
         );
       }
 
-      setStatus("Swap successful!");
+      setStatus("Обмен подтверждён!");
       await refresh();
       window.dispatchEvent(new Event("vault-updated"));
 
     } catch (err) {
       console.error("Admin swap error:", err);
 
-      setError(
-        err instanceof Error ? err.message : String(err)
-      );
+      setError(readableError(err));
 
-      setStatus("Swap not confirmed");
+      setStatus("Подтверждение обмена не получено");
     } finally {
       setBusy(false);
     }
@@ -158,44 +157,46 @@ export default function AdminPanel() {
       <div className="section-title">
         <h2>
           <ShieldCheck size={24} />
-          Admin Panel
+          Панель администратора
         </h2>
 
         <button onClick={refresh} disabled={busy}>
           <RefreshCw size={16} />
-          Refresh
+          Обновить
         </button>
       </div>
 
       <p className="admin-authorized">
-        ● Administrator authorized
+        ● Доступ администратора подтверждён
       </p>
 
       <div className="stats">
         <div className="stat">
-          <span>Vault Token A</span>
+          <span>Токен A в хранилище</span>
           <h2>{data?.vaultA ?? "—"}</h2>
         </div>
 
         <div className="stat">
-          <span>Vault Token B</span>
+          <span>Токен B в хранилище</span>
           <h2>{data?.vaultB ?? "—"}</h2>
         </div>
       </div>
 
-      <div className="admin-operation">
+      <div className="admin-grid">
+      <div className="admin-operation swap-operation">
         <h2>
           <ArrowLeftRight size={22} />
-          Swap Tokens
+          Обмен токенов
         </h2>
 
+        <p>Обмен средств хранилища через пул Raydium.</p>
         <div className="action-tabs">
           <button
             disabled={busy}
             className={aToB ? "selected" : ""}
             onClick={() => setAToB(true)}
           >
-            Token A → B
+            Токен A → B
           </button>
 
           <button
@@ -203,13 +204,13 @@ export default function AdminPanel() {
             className={!aToB ? "selected" : ""}
             onClick={() => setAToB(false)}
           >
-            Token B → A
+            Токен B → A
           </button>
         </div>
 
         <div className="amount-box">
           <label>
-            Token {aToB ? "A" : "B"} Amount
+            Количество токенов {aToB ? "A" : "B"}
           </label>
 
           <input
@@ -220,11 +221,11 @@ export default function AdminPanel() {
           />
 
           <span>
-            Available: {aToB ? data?.vaultA : data?.vaultB}
+            Доступно: {aToB ? data?.vaultA : data?.vaultB}
           </span>
         </div>
 
-        <p>Slippage tolerance: 1%</p>
+        <p>Допустимое проскальзывание: 1%</p>
 
         <button
           className="submit-action"
@@ -238,13 +239,10 @@ export default function AdminPanel() {
               Number(aToB ? data.vaultA : data.vaultB)
           }
         >
-          {busy ? "Processing..." : "Execute Swap"}
+          {busy ? "Выполняется…" : "Выполнить обмен"}
         </button>
-      </div>
 
-      <ClmmActions />
-
-      {status && <p>{status}</p>}
+      {status && <p className="transaction-status" role="status">{status}</p>}
 
       {error && <div className="error">{error}</div>}
 
@@ -254,9 +252,12 @@ export default function AdminPanel() {
           target="_blank"
           rel="noreferrer"
         >
-          View Transaction on Solana Explorer ↗
+          Открыть транзакцию в Explorer ↗
         </a>
       )}
+      </div>
+      <ClmmActions />
+      </div>
     </section>
   );
 }
